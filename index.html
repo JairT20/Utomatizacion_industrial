@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automatización</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-2: #09090b;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --green: #22c55e;
+      --red: #ef4444;
+      --cyan: #e4e4e7;
+      --amber: #f59e0b;
+      --purple: #a1a1aa;
+      --mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 16px 24px; margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      background: #09090b; border: 1px solid var(--border); color: var(--green);
+      font-family: var(--mono); font-weight: 700; font-size: 0.95rem;
+    }
+    h1 { font-size: 1.35rem; font-weight: 300; letter-spacing: 0.04em; color: #fafafa; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mode-switch {
+      display: inline-flex; background: #09090b; border: 1px solid var(--border); border-radius: 999px; padding: 3px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted); padding: 7px 14px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em; cursor: pointer; transition: all 0.15s;
+    }
+    .mode-btn.active { background: #27272a; color: #fafafa; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+      border-radius: 999px; background: #09090b; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.76rem; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #52525b; }
+    .dot.sim { background: var(--green); }
+    .dot.live { background: var(--green); }
+    .dot.err { background: var(--red); }
+
+    /* UNIFIED DIGITAL TWIN BOARD */
+    .twin-board {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 20px; margin-bottom: 16px;
+    }
+    .twin-3col { display: grid; grid-template-columns: 0.68fr 22px 1.75fr 22px 0.68fr; gap: 0; align-items: stretch; }
+    .twin-col { padding: 4px; }
+    .pn-bridge {
+      position: relative;
+    }
+    .pn-cable {
+      position: absolute; left: -6px; right: -6px; top: 82px; height: 2.5px;
+      background: repeating-linear-gradient(90deg, #22c55e 0 5px, #27272a 5px 10px);
+      background-size: 20px 2.5px; animation: pnFlow 1s linear infinite;
+    }
+    @keyframes pnFlow { from { background-position: 0 0; } to { background-position: 20px 0; } }
+    @media (max-width: 1150px) {
+      .twin-3col { grid-template-columns: 1fr; gap: 16px; }
+      .pn-bridge { display: none; }
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+      font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* SIEMENS HMI BEZELS (TECHNICAL MINIMALISM) */
+    .hmi-bezel-basic {
+      background: #27272a; border: 1px solid #3f3f46; border-radius: 18px; padding: 12px;
+    }
+    .hmi-bezel-comfort {
+      background: #141417; border: 1px solid #3f3f46; border-radius: 18px; padding: 12px;
+    }
+    .hmi-brand-strip {
+      display: flex; justify-content: space-between; font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.14em; color: var(--muted); margin-bottom: 8px; text-transform: uppercase;
+    }
+    .hmi-screen {
+      background: #09090b; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .hmi-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #18181b; border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px;
+      margin-bottom: 10px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .hmi-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .hmi-io { background: #18181b; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .hmi-io-label {
+      font-size: 0.64rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    .hmi-io-val { font-family: var(--mono); font-size: 1rem; font-weight: 600; margin-top: 3px; color: var(--text); }
+
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .hmi-btn {
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 6px; font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer; color: var(--text);
+      background: #18181b; transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    .hmi-btn:hover { background: #27272a; }
+    .hmi-btn:active { transform: scale(0.98); }
+    .b-start { border-color: rgba(34, 197, 94, 0.45); color: var(--green); }
+    .b-start:hover { background: rgba(34, 197, 94, 0.12); }
+    .b-stop { border-color: rgba(239, 68, 68, 0.45); color: var(--red); }
+    .b-stop:hover { background: rgba(239, 68, 68, 0.12); }
+    .b-dir { background: #18181b; border: 1px solid var(--border); color: var(--muted); }
+    .b-dir.on-der { background: rgba(34, 197, 94, 0.14); border-color: var(--green); color: var(--green); }
+    .b-dir.on-izq { background: rgba(245, 158, 11, 0.14); border-color: var(--amber); color: var(--amber); }
+    .b-apply { background: #27272a; border-color: #3f3f46; color: #fafafa; padding: 9px 12px; }
+
+    .hmi-input-row { display: flex; gap: 6px; align-items: center; }
+    input[type="number"], input[type="email"], input[type="password"], input[type="text"], input[type="time"], select {
+      width: 100%; background: #18181b; border: 1px solid var(--border); color: var(--text);
+      font-family: var(--mono); border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); }
+
+    .field-io {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .io-btn {
+      background: #09090b; border: 1px solid var(--border); border-radius: 12px; padding: 8px;
+      text-align: center; cursor: pointer; font-size: 0.7rem; color: var(--text); transition: border-color 0.15s;
+    }
+    .io-btn:hover { border-color: #52525b; }
+    .io-btn.fault-on { background: rgba(239, 68, 68, 0.12); border-color: var(--red); color: #fecaca; }
+    .led-pill { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-bottom: 4px; background: #3f3f46; }
+    .led-pill.amber { background: var(--amber); }
+    .led-pill.red { background: var(--red); }
+
+    /* DIGITAL TWIN STAGE & ANALYTICS */
+    .twin-stage {
+      background: transparent; border: none; border-radius: 0; padding: 0;
+    }
+    .kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    @media (max-width: 640px) { .kpi-4 { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box { background: #09090b; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .diag-banner {
+      margin-top: 10px; padding: 9px 14px; border-radius: 12px; font-size: 0.76rem; font-weight: 500;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #09090b; border: 1px solid var(--border); color: var(--muted);
+    }
+    .diag-banner.warn { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .diag-banner.ok { border-color: rgba(34, 197, 94, 0.45); color: var(--green); }
+
+    .bottom-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 960px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .btn-ghost {
+      background: #09090b; border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 13px; font-size: 0.75rem; border-radius: 999px; cursor: pointer; font-weight: 500;
+      letter-spacing: 0.04em; transition: color 0.15s, border-color 0.15s;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: #52525b; }
+    .alert { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; display: none; }
+    .alert.ok { display: block; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; }
+    .alert.warn { display: block; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .log { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.78rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-family: inherit; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div><h1>Automatización</h1></div>
+      </div>
+      <div class="top-actions">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btnModeSim" onclick="setAppMode('sim')">Gemelo Digital (Simulación)</button>
+          <button class="mode-btn" id="btnModeLive" onclick="setAppMode('live')">En Vivo (ThingsBoard)</button>
+        </div>
+        <div class="pill">
+          <span class="dot sim" id="connDot"></span>
+          <span id="connText">Simulador Activo</span>
+        </div>
+        <button class="btn-ghost" onclick="toggleFullscreen()">⛶ Pantalla Completa</button>
+        <button class="btn-ghost hidden" id="btnLogout" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <!-- LOGIN THINGSBOARD -->
+    <div class="card hidden" id="loginCard" style="margin-bottom:14px;">
+      <div class="card-title">
+        <span>Conectar a ThingsBoard Cloud (API REST)</span>
+        <span class="log">Device ID: b5a9fa10-e841-11f1-9a44-493a121968cd</span>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:10px;">
+        <input type="email" id="tbEmail" placeholder="Correo ThingsBoard" />
+        <input type="password" id="tbPass" placeholder="Contraseña" />
+        <input type="text" id="tbDeviceId" value="b5a9fa10-e841-11f1-9a44-493a121968cd" />
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button class="hmi-btn b-apply" onclick="login()">Iniciar sesión</button>
+        <input type="text" id="tbJwtInput" placeholder="O pega tu JWT Token directo (Firefox F12 → jwt_token)" style="flex:1; min-width:240px;" />
+        <button class="btn-ghost" onclick="loginWithToken()">Entrar con Token</button>
+      </div>
+      <div id="loginAlert" class="alert"></div>
+    </div>
+
+    <!-- UNIFIED INTEGRATED DIGITAL TWIN BOARD -->
+    <div class="twin-board">
+      <div class="twin-3col">
+        <!-- 1. HMI BASIC 600 -->
+        <div class="twin-col">
+        <div class="card-title"><span>HMI Basic 600</span></div>
+        <div class="hmi-bezel-basic">
+          <div class="hmi-brand-strip"><span>SIEMENS</span><span>KTP600 BASIC</span></div>
+          <div class="hmi-screen">
+            <div class="hmi-topbar">
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <span id="b600Pilot" style="width:11px;height:11px;border-radius:50%;background:var(--red);display:inline-block;"></span>
+                <span id="b600StateBadge" style="color:var(--red); font-weight:600; font-family:var(--mono);">STOP</span>
+              </span>
+            </div>
+            <div class="hmi-io" style="margin-bottom:10px;">
+              <div class="hmi-io-label">Output</div>
+              <div class="hmi-io-val" id="b600Freq">0.0 Hz</div>
+            </div>
+            <div class="btn-grid">
+              <button class="hmi-btn b-start" onclick="sendCommand('start', true, 'Basic 600')">START</button>
+              <button class="hmi-btn b-stop" onclick="sendCommand('stop', true, 'Basic 600')">STOP</button>
+            </div>
+            <div class="btn-grid">
+              <button class="hmi-btn b-dir" id="b600Izq" onclick="sendCommand('izquierda', true, 'Basic 600')">IZQUIERDA</button>
+              <button class="hmi-btn b-dir on-der" id="b600Der" onclick="sendCommand('derecha', true, 'Basic 600')">DERECHA</button>
+            </div>
+            <div class="hmi-io-label" style="margin-top:8px;">Input (0 - 60 Hz)</div>
+            <div class="hmi-input-row" style="margin-top:4px;">
+              <input type="number" id="b600InputHz" min="0" max="60" step="0.5" value="20" />
+              <button class="hmi-btn b-apply" onclick="applyHzFrom('b600InputHz', 'Basic 600')">OK</button>
+            </div>
+            <div id="b600Alert" class="alert"></div>
+          </div>
+        </div>
+        <div class="field-io" id="fieldIoBar">
+          <div class="io-btn" id="btnPulsadorSim" onclick="triggerPulsadorParo()">
+            <div class="led-pill red"></div>
+            <div><strong>Pulsador</strong></div>
+          </div>
+          <div class="io-btn" id="btnFallo" onclick="toggleFallo()">
+            <div class="led-pill" id="ledFallo"></div>
+            <div><strong>Fallo</strong></div>
+            <div class="log" id="txtFallo">Normal</div>
+          </div>
+          <div class="io-btn" style="cursor:default;">
+            <div class="led-pill amber" id="ledEstadoQ01"></div>
+            <div><strong>Piloto</strong></div>
+            <div class="log" id="txtLedQ01">Paro</div>
+          </div>
+        </div>
+        </div>
+
+        <!-- PUENTE PROFINET IZQUIERDO -->
+        <div class="pn-bridge" title="PROFINET">
+          <div class="pn-cable"></div>
+        </div>
+
+        <!-- 2. CENTRO: RED INDUSTRIAL -->
+        <div class="twin-col">
+        <div class="card-title">
+          <span>Red Industrial</span>
+          <span class="log" id="lastUpdate">--</span>
+        </div>
+
+        <div class="twin-stage">
+          <svg id="networkSvg" viewBox="0 0 510 290" width="100%" style="display:block;">
+            <defs>
+              <linearGradient id="metalBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#27272a" />
+                <stop offset="100%" stop-color="#18181b" />
+              </linearGradient>
+              <linearGradient id="motorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3f3f46" />
+                <stop offset="100%" stop-color="#18181b" />
+              </linearGradient>
+            </defs>
+
+            <!-- CABLES DE RED MINIMALISTAS -->
+            <line x1="0" y1="44" x2="88" y2="44" stroke="#27272a" stroke-width="2.5" />
+            <text x="44" y="34" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" text-anchor="middle">PROFINET</text>
+
+            <line x1="184" y1="44" x2="316" y2="44" stroke="#27272a" stroke-width="2.5" />
+            <text x="250" y="34" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" text-anchor="middle">PROFINET (PUT/GET)</text>
+
+            <line x1="414" y1="44" x2="510" y2="44" stroke="#27272a" stroke-width="2.5" />
+            <text x="462" y="34" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" text-anchor="middle">PROFINET</text>
+
+            <line x1="136" y1="74" x2="70" y2="116" stroke="#27272a" stroke-width="2.5" />
+            <text x="68" y="96" fill="#71717a" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle">0-10V</text>
+
+            <line x1="115" y1="185" x2="146" y2="185" stroke="#3f3f46" stroke-width="4" />
+
+            <line x1="358" y1="74" x2="358" y2="114" stroke="#27272a" stroke-width="2.5" />
+            <text x="318" y="97" fill="#a1a1aa" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle">Modbus :502</text>
+
+            <line x1="406" y1="145" x2="424" y2="145" stroke="#27272a" stroke-width="2.5" />
+            <text x="415" y="137" fill="#71717a" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle">eth1</text>
+
+            <line x1="462" y1="176" x2="462" y2="216" stroke="#27272a" stroke-width="2.5" />
+            <text x="412" y="200" fill="#a1a1aa" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle">Wi-Fi / MQTT</text>
+
+            <!-- PARTICULAS DISCRETAS -->
+            <circle r="2.2" fill="#22c55e" id="pktPn1" />
+            <circle r="2.2" fill="#22c55e" id="pktPutGet" />
+            <circle r="2.2" fill="#22c55e" id="pktPn2" />
+            <circle r="2.2" fill="#22c55e" id="pktModbus" />
+            <circle r="2.2" fill="#a1a1aa" id="pktEth1" />
+            <circle r="2.2" fill="#a1a1aa" id="pktWifi" />
+            <circle r="2.2" fill="#22c55e" id="pktV20" />
+
+            <!-- S7-1200 -->
+            <g>
+              <g fill="#27272a" stroke="#52525b" stroke-width="1">
+                <rect x="100" y="9" width="14" height="6" rx="1" /><rect x="129" y="9" width="14" height="6" rx="1" /><rect x="158" y="9" width="14" height="6" rx="1" />
+                <rect x="100" y="73" width="14" height="6" rx="1" /><rect x="158" y="73" width="14" height="6" rx="1" />
+              </g>
+              <rect x="88" y="14" width="96" height="60" rx="10" fill="url(#metalBody)" stroke="#3f3f46" stroke-width="1.5" />
+              <text x="136" y="34" fill="#fafafa" font-size="10" font-weight="600" text-anchor="middle">S7-1200</text>
+              <text x="136" y="47" fill="#a1a1aa" font-size="7.5" text-anchor="middle">PLC Esclavo</text>
+              <circle cx="112" cy="61" r="3.5" fill="#3f3f46" id="svgQ00" />
+              <text x="124" y="64" fill="#a1a1aa" font-size="7" font-family="ui-monospace, monospace">RUN</text>
+              <circle cx="148" cy="61" r="3.5" fill="#22c55e" id="svgQ02" />
+              <text x="160" y="64" fill="#a1a1aa" font-size="7" font-family="ui-monospace, monospace">DIR</text>
+            </g>
+
+            <!-- S7-1500 -->
+            <g>
+              <g fill="#27272a" stroke="#52525b" stroke-width="1">
+                <rect x="328" y="9" width="14" height="6" rx="1" /><rect x="357" y="9" width="14" height="6" rx="1" /><rect x="386" y="9" width="14" height="6" rx="1" />
+                <rect x="328" y="73" width="14" height="6" rx="1" /><rect x="386" y="73" width="14" height="6" rx="1" />
+              </g>
+              <rect x="316" y="14" width="98" height="60" rx="10" fill="url(#metalBody)" stroke="#3f3f46" stroke-width="1.5" />
+              <text x="365" y="34" fill="#fafafa" font-size="10" font-weight="600" text-anchor="middle">S7-1500</text>
+              <text x="365" y="47" fill="#a1a1aa" font-size="7.5" text-anchor="middle">PLC Maestro</text>
+              <text x="365" y="62" fill="#71717a" font-size="7.5" font-family="ui-monospace, monospace" text-anchor="middle">192.168.1.1</text>
+            </g>
+
+            <!-- SINAMICS V20 -->
+            <g>
+              <rect x="24" y="116" width="90" height="114" rx="12" fill="#18181b" stroke="#3f3f46" stroke-width="1.5" id="v20Box" />
+              <rect x="31" y="123" width="76" height="100" rx="8" fill="#09090b" stroke="#27272a" stroke-width="1" />
+              <text x="69" y="135" fill="#a1a1aa" font-size="7.5" font-weight="600" text-anchor="middle">SINAMICS V20</text>
+              <rect x="37" y="141" width="64" height="24" rx="5" fill="#18181b" stroke="#27272a" stroke-width="1" />
+              <text x="69" y="158" fill="#22c55e" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle" id="v20Screen">0.0 Hz</text>
+              <rect x="42" y="170" width="13" height="7" rx="2" fill="#27272a" />
+              <rect x="62" y="170" width="13" height="7" rx="2" fill="#27272a" />
+              <rect x="82" y="170" width="13" height="7" rx="2" fill="#27272a" />
+              <rect x="38" y="182" width="62" height="4" rx="2" fill="#27272a" />
+              <rect x="38" y="182" width="0" height="4" rx="2" fill="#22c55e" id="v20Bar" />
+              <text x="69" y="205" fill="#a1a1aa" font-size="7.5" font-family="ui-monospace, monospace" text-anchor="middle" id="v20DirLabel">STOP</text>
+              <text x="69" y="246" fill="#71717a" font-size="7.5" font-family="ui-monospace, monospace" text-anchor="middle" id="v20VoltLabel">0.0 V</text>
+            </g>
+
+            <!-- MOTOR TRIFASICO MINIMALISTA -->
+            <g id="motorGroup">
+              <rect x="155" y="128" width="26" height="14" rx="4" fill="#27272a" stroke="#3f3f46" stroke-width="1.2" />
+              <rect x="142" y="140" width="62" height="78" rx="12" fill="url(#motorGrad)" stroke="#3f3f46" stroke-width="1.5" id="motorHousing" />
+              <rect x="176" y="146" width="76" height="76" rx="14" fill="#27272a" stroke="#52525b" stroke-width="1.8" id="motorFlange" />
+              <circle cx="187" cy="157" r="3.5" fill="#09090b" /><circle cx="241" cy="157" r="3.5" fill="#09090b" />
+              <circle cx="187" cy="211" r="3.5" fill="#09090b" /><circle cx="241" cy="211" r="3.5" fill="#09090b" />
+              <circle cx="214" cy="184" r="24" fill="#09090b" stroke="#3f3f46" stroke-width="2.5" id="motorRing" />
+              <g id="motorRotor" transform="rotate(0 214 184)">
+                <rect x="211" y="163" width="6" height="42" rx="3" fill="#52525b" id="bladeA" />
+                <rect x="193" y="181" width="42" height="6" rx="3" fill="#52525b" id="bladeB" />
+                <rect x="199" y="166" width="30" height="5" rx="2.5" fill="#52525b" transform="rotate(45 214 184)" id="bladeC" />
+                <rect x="199" y="166" width="30" height="5" rx="2.5" fill="#52525b" transform="rotate(-45 214 184)" id="bladeD" />
+                <circle cx="214" cy="184" r="7.5" fill="#e4e4e7" stroke="#52525b" stroke-width="1.5" />
+              </g>
+            </g>
+            <text x="198" y="246" fill="#a1a1aa" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle" id="motorTextUnder">DETENIDO · 0 RPM</text>
+
+            <!-- IOT2040 -->
+            <g>
+              <rect x="310" y="114" width="96" height="62" rx="10" fill="url(#metalBody)" stroke="#3f3f46" stroke-width="1.5" />
+              <circle cx="320" cy="164" r="2.5" fill="#22c55e" />
+              <text x="358" y="139" fill="#fafafa" font-size="9.5" font-weight="600" text-anchor="middle">IOT2040</text>
+              <text x="358" y="152" fill="#a1a1aa" font-size="7.2" font-family="ui-monospace, monospace" text-anchor="middle">192.168.1.100</text>
+              <text x="364" y="166" fill="#71717a" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle" id="svgCloudMode">Simulación</text>
+            </g>
+
+            <!-- SCALANCE W774-1 -->
+            <g>
+              <rect x="436" y="98" width="4" height="16" rx="1.5" fill="#3f3f46" />
+              <rect x="485" y="98" width="4" height="16" rx="1.5" fill="#3f3f46" />
+              <rect x="424" y="114" width="78" height="62" rx="10" fill="url(#metalBody)" stroke="#3f3f46" stroke-width="1.5" />
+              <text x="463" y="136" fill="#fafafa" font-size="8.5" font-weight="600" text-anchor="middle">SCALANCE</text>
+              <text x="463" y="149" fill="#a1a1aa" font-size="7.5" text-anchor="middle">W774-1</text>
+              <text x="463" y="163" fill="#71717a" font-size="7" font-family="ui-monospace, monospace" text-anchor="middle">192.168.0.50</text>
+            </g>
+
+            <!-- THINGSBOARD CLOUD -->
+            <rect x="338" y="216" width="164" height="50" rx="12" fill="#18181b" stroke="#3f3f46" stroke-width="1.5" />
+            <text x="420" y="238" fill="#fafafa" font-size="9" font-weight="600" text-anchor="middle">ThingsBoard Cloud</text>
+            <text x="420" y="253" fill="#71717a" font-size="7.2" font-family="ui-monospace, monospace" text-anchor="middle">REST API + MQTT :1883</text>
+          </svg>
+        </div>
+
+        <!-- DIAGNOSTICO INTELIGENTE Y KPIS -->
+        <div class="diag-banner" id="diagBanner">
+          <span id="diagText">Sistema listo en espera de arranque</span>
+          <span class="log" id="diagDiff">Δ 0.0 Hz</span>
+        </div>
+
+        <div class="kpi-4">
+          <div class="kpi-box"><div class="hmi-io-label">Velocidad</div><div class="hmi-io-val"><span id="valRpm">0</span> <small style="font-size:0.7rem;color:var(--muted)">RPM</small></div></div>
+          <div class="kpi-box"><div class="hmi-io-label">Señal V20</div><div class="hmi-io-val"><span id="valVolts">0.0</span> <small style="font-size:0.7rem;color:var(--muted)">V</small></div></div>
+          <div class="kpi-box"><div class="hmi-io-label">Horómetro</div><div class="hmi-io-val" id="valHorometro">00:00:00</div></div>
+          <div class="kpi-box"><div class="hmi-io-label">Energía Est.</div><div class="hmi-io-val"><span id="valKwh">0.00</span> <small style="font-size:0.7rem;color:var(--muted)">Wh</small></div></div>
+        </div>
+        </div>
+
+        <!-- PUENTE PROFINET DERECHO -->
+        <div class="pn-bridge" title="PROFINET">
+          <div class="pn-cable"></div>
+        </div>
+
+        <!-- 3. HMI COMFORT 700 -->
+        <div class="twin-col">
+        <div class="card-title"><span>HMI Comfort 700</span></div>
+        <div class="hmi-bezel-comfort">
+          <div class="hmi-brand-strip"><span>SIEMENS</span><span>COMFORT 700</span></div>
+          <div class="hmi-screen">
+            <div class="hmi-topbar">
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <span id="c700Pilot" style="width:11px;height:11px;border-radius:50%;background:var(--red);display:inline-block;"></span>
+                <span id="c700StateBadge" style="color:var(--red); font-weight:600; font-family:var(--mono);">STOP</span>
+              </span>
+            </div>
+            <div class="hmi-io" style="margin-bottom:10px;">
+              <div class="hmi-io-label">Output</div>
+              <div class="hmi-io-val" id="c700Freq">0.0 Hz</div>
+            </div>
+            <div class="btn-grid">
+              <button class="hmi-btn b-start" onclick="sendCommand('start', true, 'Comfort 700')">START</button>
+              <button class="hmi-btn b-stop" onclick="sendCommand('stop', true, 'Comfort 700')">STOP</button>
+            </div>
+            <div class="btn-grid">
+              <button class="hmi-btn b-dir" id="c700Izq" onclick="sendCommand('izquierda', true, 'Comfort 700')">IZQUIERDA</button>
+              <button class="hmi-btn b-dir on-der" id="c700Der" onclick="sendCommand('derecha', true, 'Comfort 700')">DERECHA</button>
+            </div>
+            <div class="hmi-io-label" style="margin-top:8px;">Input (0 - 60 Hz)</div>
+            <div class="hmi-input-row" style="margin-top:4px;">
+              <input type="number" id="c700InputHz" min="0" max="60" step="0.5" value="20" />
+              <button class="hmi-btn b-apply" onclick="applyHzFrom('c700InputHz', 'Comfort 700')">OK</button>
+            </div>
+            <div id="c700Alert" class="alert"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: CHART + SCHEDULER -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>Curva en Vivo — Frecuencia Real vs. Consigna (0–60 Hz)</span>
+          <span class="log"><span style="color:var(--green);">● Real</span> &nbsp; <span style="color:var(--amber);">-- Consigna</span></span>
+        </div>
+        <canvas id="freqChart" height="200" style="width:100%; height:200px; display:block; background:#09090b; border:1px solid #27272a; border-radius:14px;"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Programador Horario Automático</span></div>
+        <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:8px; margin-bottom:8px;">
+          <input type="time" id="schedTime" value="18:00" />
+          <select id="schedAction" onchange="toggleSchedHz()">
+            <option value="start">▶ START</option>
+            <option value="stop">■ STOP</option>
+            <option value="start_hz">▶ START + Hz</option>
+            <option value="izquierda">⬅ IZQUIERDA</option>
+            <option value="derecha">➡ DERECHA</option>
+          </select>
+        </div>
+        <div id="schedHzBox" class="hidden" style="margin-bottom:8px;">
+          <input type="number" id="schedHz" min="0" max="60" step="0.5" value="30" placeholder="Hz (0..60)" />
+        </div>
+        <button class="hmi-btn b-apply" style="width:100%; margin-bottom:8px;" onclick="addSchedule()">+ Agregar horario</button>
+        <div id="schedList" style="display:flex; flex-direction:column; gap:6px; max-height:115px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY LOG -->
+    <div class="card">
+      <div class="card-title">
+        <span>Registro Histórico de Encendido, Apagado y Cambios</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" onclick="exportHistoryCsv()">Exportar CSV (Excel)</button>
+          <button class="btn-ghost" onclick="clearHistory()">Limpiar</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto; max-height:200px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr><th>Fecha y Hora</th><th>Origen</th><th>Evento</th><th>Frecuencia Real</th><th>Consigna</th><th>Sentido</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TB_BASE = "https://thingsboard.cloud";
+    let appMode = "sim";
+    let jwt = localStorage.getItem("tb_jwt") || "";
+    let deviceId = localStorage.getItem("tb_device_id") || "b5a9fa10-e841-11f1-9a44-493a121968cd";
+    let liveTimer = null;
+    let lastSource = "Simulación";
+
+    const animState = {
+      run: false,
+      izq: false,
+      freqReal: 0.0,
+      consigna: 20.0,
+      connected: true,
+      angle: 0,
+      beltOffset: 0,
+      pktPhase: 0,
+      runSeconds: 0,
+      energyWh: 0,
+      startsCount: 0,
+      stallSeconds: 0
+    };
+
+    const sim = { run: false, fallo: false, targetIzq: false, actualIzq: false, consigna: 20.0, freqReal: 0.0 };
+    document.getElementById("tbDeviceId").value = deviceId;
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen();
+    }
+
+    function setAlert(id, msg, kind) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!msg) { el.className = "alert"; el.textContent = ""; return; }
+      el.className = "alert " + kind; el.textContent = msg;
+    }
+
+    function setStatus(kind, text) {
+      document.getElementById("connDot").className = "dot " + kind;
+      document.getElementById("connText").textContent = text;
+    }
+
+    function setAppMode(mode) {
+      appMode = mode;
+      document.getElementById("btnModeSim").classList.toggle("active", mode === "sim");
+      document.getElementById("btnModeLive").classList.toggle("active", mode === "live");
+      document.getElementById("svgCloudMode").textContent = mode === "sim" ? "Modo: Simulación" : "Modo: Cloud En Vivo";
+      document.getElementById("btnPulsadorSim").classList.toggle("hidden", mode === "live");
+      document.getElementById("btnFallo").classList.toggle("hidden", mode === "live");
+      document.getElementById("fieldIoBar").style.gridTemplateColumns = mode === "live" ? "1fr" : "repeat(3, 1fr)";
+      if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+
+      if (mode === "sim") {
+        animState.connected = true;
+        document.getElementById("loginCard").classList.add("hidden");
+        document.getElementById("btnLogout").classList.add("hidden");
+        setAlert("b600Alert", "", ""); setAlert("c700Alert", "", "");
+        setStatus("sim", "Simulador Activo");
+      } else {
+        resetLiveBlank("Esperando conexión real con ThingsBoard...");
+        if (!jwt) {
+          document.getElementById("loginCard").classList.remove("hidden");
+          document.getElementById("btnLogout").classList.add("hidden");
+          setStatus("err", "Inicia sesión");
+        } else {
+          startLivePolling();
+        }
+      }
+    }
+
+    async function login() {
+      const username = document.getElementById("tbEmail").value.trim();
+      const password = document.getElementById("tbPass").value;
+      deviceId = document.getElementById("tbDeviceId").value.trim();
+      if (!username || !password || !deviceId) { setAlert("loginAlert", "Completa los campos.", "warn"); return; }
+      try {
+        const res = await fetch(`${TB_BASE}/api/auth/login`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Credenciales inválidas");
+        jwt = data.token;
+        localStorage.setItem("tb_jwt", jwt);
+        localStorage.setItem("tb_device_id", deviceId);
+        setAlert("loginAlert", "", "");
+        startLivePolling();
+      } catch (e) { setAlert("loginAlert", "Error: " + e.message, "warn"); }
+    }
+
+    function loginWithToken() {
+      const tokenVal = document.getElementById("tbJwtInput").value.trim();
+      deviceId = document.getElementById("tbDeviceId").value.trim();
+      if (!tokenVal || !deviceId) { setAlert("loginAlert", "Pega el JWT Token y Device ID.", "warn"); return; }
+      jwt = tokenVal;
+      localStorage.setItem("tb_jwt", jwt);
+      localStorage.setItem("tb_device_id", deviceId);
+      setAlert("loginAlert", "", "");
+      startLivePolling();
+    }
+
+    function logout() {
+      localStorage.removeItem("tb_jwt"); jwt = "";
+      if (liveTimer) clearInterval(liveTimer);
+      if (appMode === "live") {
+        document.getElementById("loginCard").classList.remove("hidden");
+        document.getElementById("btnLogout").classList.add("hidden");
+        setStatus("err", "Sin sesión");
+      }
+    }
+
+    async function startLivePolling() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("btnLogout").classList.remove("hidden");
+      await loadCloudHistory();
+      fetchTelemetry();
+      if (liveTimer) clearInterval(liveTimer);
+      liveTimer = setInterval(fetchTelemetry, 2000);
+    }
+
+    async function loadCloudHistory() {
+      const endTs = Date.now(), startTs = endTs - 30 * 60 * 1000;
+      try {
+        const res = await fetch(
+          `${TB_BASE}/api/plugins/telemetry/DEVICE/${deviceId}/values/timeseries?keys=frecuencia_real,consigna_activa&startTs=${startTs}&endTs=${endTs}&limit=45`,
+          { headers: { "X-Authorization": "Bearer " + jwt } }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const fArr = (data.frecuencia_real || []).slice().reverse();
+        const cArr = (data.consigna_activa || []).slice().reverse();
+        chartPoints.length = 0;
+        fArr.forEach((pt, idx) => {
+          const consVal = cArr[idx] ? parseFloat(cArr[idx].value) : 0;
+          chartPoints.push({
+            label: new Date(pt.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+            freq: parseFloat(pt.value) || 0,
+            cons: isNaN(consVal) ? 0 : consVal
+          });
+        });
+        drawChart();
+      } catch (e) {}
+    }
+
+    function resetLiveBlank(reason) {
+      animState.connected = false;
+      animState.run = false;
+      animState.freqReal = 0;
+      chartPoints.length = 0;
+      drawChart();
+      document.getElementById("b600StateBadge").textContent = "OFFLINE";
+      document.getElementById("b600StateBadge").style.color = "var(--muted)";
+      document.getElementById("b600Pilot").style.background = "#52525b";
+      document.getElementById("c700StateBadge").textContent = "OFFLINE";
+      document.getElementById("c700StateBadge").style.color = "var(--muted)";
+      document.getElementById("c700Pilot").style.background = "#52525b";
+      document.getElementById("b600Freq").textContent = "-- Hz";
+      document.getElementById("c700Freq").textContent = "-- Hz";
+      document.getElementById("v20Screen").textContent = "-- Hz";
+      document.getElementById("v20Bar").setAttribute("width", "0");
+      document.getElementById("v20DirLabel").textContent = "OFFLINE";
+      document.getElementById("v20VoltLabel").textContent = "-- V";
+      document.getElementById("motorTextUnder").textContent = reason || "SIN CONEXIÓN CON PLC REAL";
+      document.getElementById("valRpm").textContent = "--";
+      document.getElementById("valVolts").textContent = "--";
+      document.getElementById("motorHousing").setAttribute("stroke", "#3f3f46");
+      document.getElementById("motorRing").setAttribute("stroke", "#3f3f46");
+      ["bladeA","bladeB","bladeC","bladeD"].forEach(id => document.getElementById(id).setAttribute("fill", "#52525b"));
+      document.getElementById("svgQ00").setAttribute("fill", "#3f3f46");
+      setDiag("warn", reason || "Dispositivo desconectado", "--");
+    }
+
+    async function fetchTelemetry() {
+      if (appMode !== "live" || !jwt) return;
+      const keys = "estado_run,estado_detenido,sentido_izq,sentido,frecuencia_real,consigna_activa";
+      try {
+        const res = await fetch(
+          `${TB_BASE}/api/plugins/telemetry/DEVICE/${deviceId}/values/timeseries?keys=${keys}`,
+          { headers: { "X-Authorization": "Bearer " + jwt } }
+        );
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const latestObj = (k) => (data[k] && data[k].length) ? data[k][0] : null;
+        const runItem = latestObj("estado_run");
+        const ts = runItem ? runItem.ts : 0;
+
+        if (!ts || (Date.now() - ts > 15000)) {
+          const ago = ts ? "Último dato: " + new Date(ts).toLocaleString() : "Sin datos aún";
+          resetLiveBlank("PLC/IOT2040 DESCONECTADO · " + ago);
+          setStatus("err", "Dispositivo Offline");
+          return;
+        }
+        animState.connected = true;
+        const latest = (k) => latestObj(k) ? latestObj(k).value : null;
+        renderAll(
+          String(latest("estado_run")) === "true",
+          String(latest("sentido_izq")) === "true",
+          parseFloat(latest("frecuencia_real")) || 0,
+          parseFloat(latest("consigna_activa")) || 0,
+          "ThingsBoard Cloud", true
+        );
+        setStatus("live", "En Vivo (PLC Conectado)");
+      } catch (e) {
+        resetLiveBlank("Sin conexión con ThingsBoard Cloud");
+        setStatus("err", "Sin conexión Cloud");
+      }
+    }
+
+    // BUCLE DE FISICA 60 FPS (requestAnimationFrame)
+    let lastFrameTs = performance.now();
+    function animationLoop(now) {
+      const dt = Math.min(0.1, (now - lastFrameTs) / 1000);
+      lastFrameTs = now;
+
+      if (animState.connected) {
+        // Flujo de paquetes de red en SVG
+        animState.pktPhase = (animState.pktPhase + dt * 0.85) % 1;
+        const setPkt = (id, x1, y1, x2, y2, active = true) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.style.display = active ? "block" : "none";
+          el.setAttribute("cx", (x1 + (x2 - x1) * animState.pktPhase).toFixed(1));
+          el.setAttribute("cy", (y1 + (y2 - y1) * animState.pktPhase).toFixed(1));
+        };
+        setPkt("pktPn1", 88, 44, 0, 44);
+        setPkt("pktPutGet", 184, 44, 316, 44);
+        setPkt("pktPn2", 414, 44, 510, 44);
+        setPkt("pktModbus", 358, 74, 358, 114);
+        setPkt("pktEth1", 406, 145, 424, 145);
+        setPkt("pktWifi", 462, 176, 462, 216);
+        setPkt("pktV20", 136, 74, 70, 116, animState.run || animState.freqReal > 0.1);
+
+        // Rotacion suave del eje/rotor del motor (max 720 deg/s a 60 Hz)
+        if (animState.freqReal > 0.05) {
+          const degPerSec = (animState.freqReal / 60) * 720;
+          const dir = animState.izq ? -1 : 1;
+          animState.angle = (animState.angle + dir * degPerSec * dt) % 360;
+          document.getElementById("motorRotor").setAttribute("transform", `rotate(${animState.angle.toFixed(1)} 214 184)`);
+        }
+      }
+      requestAnimationFrame(animationLoop);
+    }
+    requestAnimationFrame(animationLoop);
+
+    // SIMULADOR + HOROMETRO (cada 200ms / 1s)
+    let simTicks = 0;
+    setInterval(() => {
+      if (appMode === "sim") {
+        const step = 2.5;
+        if (!sim.run || sim.fallo) {
+          sim.run = false;
+          sim.freqReal = Math.max(0, sim.freqReal - step);
+          if (sim.freqReal === 0) sim.actualIzq = sim.targetIzq;
+        } else if (sim.actualIzq !== sim.targetIzq && sim.freqReal > 0) {
+          sim.freqReal = Math.max(0, sim.freqReal - step);
+          if (sim.freqReal === 0) sim.actualIzq = sim.targetIzq;
+        } else {
+          sim.actualIzq = sim.targetIzq;
+          if (sim.freqReal < sim.consigna) sim.freqReal = Math.min(sim.consigna, sim.freqReal + step);
+          else if (sim.freqReal > sim.consigna) sim.freqReal = Math.max(sim.consigna, sim.freqReal - step);
+        }
+        simTicks++;
+        renderAll(sim.run || sim.freqReal > 0.05, sim.actualIzq, sim.freqReal, sim.consigna, lastSource, simTicks % 5 === 0);
+      }
+    }, 200);
+
+    setInterval(() => {
+      if (animState.connected && animState.run) {
+        animState.runSeconds++;
+        const kw = 0.75 * Math.pow(animState.freqReal / 60, 2.2);
+        animState.energyWh += (kw * 1000) / 3600;
+        const hrs = String(Math.floor(animState.runSeconds / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((animState.runSeconds % 3600) / 60)).padStart(2, "0");
+        const secs = String(animState.runSeconds % 60).padStart(2, "0");
+        document.getElementById("valHorometro").textContent = `${hrs}:${mins}:${secs}`;
+        document.getElementById("valKwh").textContent = animState.energyWh.toFixed(2);
+      }
+      if (animState.connected && animState.run && animState.consigna > 5 && animState.freqReal < 0.5) {
+        animState.stallSeconds++;
+      } else {
+        animState.stallSeconds = 0;
+      }
+    }, 1000);
+
+    function setDiag(kind, text, diff) {
+      const b = document.getElementById("diagBanner");
+      b.className = "diag-banner " + (kind || "");
+      document.getElementById("diagText").textContent = text;
+      document.getElementById("diagDiff").textContent = diff;
+    }
+
+    function triggerPulsadorParo() {
+      if (appMode !== "sim") return;
+      lastSource = "Pulsador (%I0.1)"; sim.run = false;
+      setAlert("b600Alert", "Pulsador físico (%I0.1) activado → Paro prioritario.", "warn");
+    }
+
+    function toggleFallo() {
+      if (appMode !== "sim") return;
+      sim.fallo = !sim.fallo; lastSource = "Fallo (%I0.0)";
+      if (sim.fallo) sim.run = false;
+      document.getElementById("btnFallo").classList.toggle("fault-on", sim.fallo);
+      document.getElementById("ledFallo").className = "led-pill " + (sim.fallo ? "red" : "");
+      document.getElementById("txtFallo").textContent = sim.fallo ? "ACTIVO (1)" : "Normal (0)";
+    }
+
+    function applyHzFrom(inputId, source) {
+      const val = parseFloat(document.getElementById(inputId).value);
+      const alertId = inputId.startsWith("b600") ? "b600Alert" : "c700Alert";
+      if (isNaN(val) || val < 0 || val > 60) {
+        setAlert(alertId, "Restricción: ingresa entre 0.0 y 60.0 Hz.", "warn"); return;
+      }
+      document.getElementById("b600InputHz").value = val;
+      document.getElementById("c700InputHz").value = val;
+      sendCommand("set_consigna", val, source);
+    }
+
+    function nudgeHz(delta, source) {
+      const next = Math.max(0, Math.min(60, sim.consigna + delta));
+      document.getElementById("b600InputHz").value = next;
+      document.getElementById("c700InputHz").value = next;
+      sendCommand("set_consigna", next, source);
+    }
+
+    async function sendCommand(method, params, source = "Web") {
+      lastSource = source;
+      const alertId = source.includes("Comfort") ? "c700Alert" : "b600Alert";
+      if (appMode === "sim") {
+        if (method === "start") {
+          if (sim.fallo) { setAlert(alertId, "Bloqueado: Fallo (%I0.0) activo.", "warn"); return; }
+          sim.run = true;
+        } else if (method === "stop") sim.run = false;
+        else if (method === "izquierda") sim.targetIzq = true;
+        else if (method === "derecha") sim.targetIzq = false;
+        else if (method === "set_consigna") sim.consigna = Math.max(0, Math.min(60, parseFloat(params)));
+        setAlert(alertId, `${source}: '${method}' ejecutado.`, "ok");
+        return;
+      }
+      if (!jwt) { setAlert(alertId, "Inicia sesión en ThingsBoard primero.", "warn"); return; }
+      try {
+        const res = await fetch(`${TB_BASE}/api/plugins/rpc/oneway/${deviceId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Authorization": "Bearer " + jwt },
+          body: JSON.stringify({ method, params })
+        });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error("Dispositivo desconectado (HTTP " + res.status + ")");
+        setAlert(alertId, `${source}: '${method}' enviado a la nube.`, "ok");
+        setTimeout(fetchTelemetry, 600);
+      } catch (e) { setAlert(alertId, "Error RPC: " + e.message, "warn"); }
+    }
+
+    function renderAll(run, izq, fReal, cons, sourceLabel, pushGraph) {
+      animState.run = run;
+      animState.izq = izq;
+      animState.freqReal = fReal;
+      animState.consigna = cons;
+
+      const rpm = Math.round((fReal / 60) * 1800);
+      const volts = (fReal / 60) * 10;
+      const rawAq = Math.round((fReal / 60) * 27648);
+
+      document.getElementById("b600StateBadge").textContent = run ? "START" : "STOP";
+      document.getElementById("b600StateBadge").style.color = run ? "var(--green)" : "var(--red)";
+      document.getElementById("b600Pilot").style.background = run ? "var(--green)" : "var(--red)";
+      document.getElementById("b600Freq").textContent = fReal.toFixed(1) + " Hz";
+      document.getElementById("b600Izq").className = "hmi-btn b-dir" + (izq ? " on-izq" : "");
+      document.getElementById("b600Der").className = "hmi-btn b-dir" + (!izq ? " on-der" : "");
+
+      document.getElementById("ledEstadoQ01").className = "led-pill " + (!run ? "amber" : "");
+      document.getElementById("txtLedQ01").textContent = !run ? "Paro" : "Marcha";
+
+      document.getElementById("c700StateBadge").textContent = run ? "START" : "STOP";
+      document.getElementById("c700StateBadge").style.color = run ? "var(--green)" : "var(--red)";
+      document.getElementById("c700Pilot").style.background = run ? "var(--green)" : "var(--red)";
+      document.getElementById("c700Freq").textContent = fReal.toFixed(1) + " Hz";
+      document.getElementById("c700Izq").className = "hmi-btn b-dir" + (izq ? " on-izq" : "");
+      document.getElementById("c700Der").className = "hmi-btn b-dir" + (!izq ? " on-der" : "");
+
+      const color = run ? (izq ? "#f59e0b" : "#22c55e") : "#ef4444";
+      document.getElementById("svgQ00").setAttribute("fill", run ? "#22c55e" : "#3f3f46");
+      document.getElementById("svgQ02").setAttribute("fill", izq ? "#f59e0b" : "#22c55e");
+      document.getElementById("v20Screen").textContent = fReal.toFixed(1) + " Hz";
+      document.getElementById("v20Bar").setAttribute("width", ((Math.min(60, fReal) / 60) * 62).toFixed(1));
+      document.getElementById("v20Bar").setAttribute("fill", color);
+      document.getElementById("v20DirLabel").textContent = run ? (izq ? "IZQ" : "DER") : "STOP";
+      document.getElementById("v20VoltLabel").textContent = `${volts.toFixed(1)} V`;
+      document.getElementById("motorHousing").setAttribute("stroke", run ? color : "#3f3f46");
+      document.getElementById("motorRing").setAttribute("stroke", run ? color : "#3f3f46");
+      ["bladeA","bladeB","bladeC","bladeD"].forEach(id => document.getElementById(id).setAttribute("fill", run ? color : "#52525b"));
+      document.getElementById("motorTextUnder").textContent =
+        (run ? (izq ? "IZQUIERDA" : "DERECHA") : "DETENIDO") + " · " + rpm + " RPM";
+      document.getElementById("valRpm").textContent = rpm;
+      document.getElementById("valVolts").textContent = volts.toFixed(1);
+
+      const diff = Math.abs(cons - fReal);
+      if (animState.stallSeconds >= 10) setDiag("warn", "Alerta: Posible fallo / bloqueo en variador V20", `Δ ${diff.toFixed(1)} Hz`);
+      else if (run && diff > 1.5) setDiag("", "Rampa activa: ajustando frecuencia hacia consigna...", `Δ ${diff.toFixed(1)} Hz`);
+      else if (run) setDiag("ok", "Operación estable en consigna", `Δ ${diff.toFixed(1)} Hz`);
+      else setDiag("", "Sistema listo en espera de arranque", "0.0 Hz");
+
+      document.getElementById("lastUpdate").textContent = new Date().toLocaleTimeString();
+      recordStateEvent(run, izq, fReal, cons, sourceLabel);
+      if (pushGraph) pushChartPoint(fReal, cons);
+    }
+
+    // CHART
+    const chartPoints = [];
+    function pushChartPoint(freq, cons) {
+      const label = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      chartPoints.push({ label, freq, cons });
+      if (chartPoints.length > 45) chartPoints.shift();
+      drawChart();
+    }
+    function drawChart() {
+      const canvas = document.getElementById("freqChart");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 600, h = canvas.clientHeight || 200;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+      const padL = 40, padR = 12, padT = 12, padB = 24;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      ctx.strokeStyle = "#27272a"; ctx.fillStyle = "#a1a1aa"; ctx.font = "11px ui-monospace, Consolas, monospace";
+      for (let hz = 0; hz <= 60; hz += 15) {
+        const y = padT + plotH - (hz / 60) * plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(hz + " Hz", 3, y + 4);
+      }
+      if (chartPoints.length < 2) return;
+      const xAt = (i) => padL + (i / (chartPoints.length - 1)) * plotW;
+      const yAt = (v) => padT + plotH - (Math.min(60, Math.max(0, v)) / 60) * plotH;
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.beginPath();
+      chartPoints.forEach((p, i) => i === 0 ? ctx.moveTo(xAt(i), yAt(p.cons)) : ctx.lineTo(xAt(i), yAt(p.cons)));
+      ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = "#00e676"; ctx.lineWidth = 2.5; ctx.beginPath();
+      chartPoints.forEach((p, i) => i === 0 ? ctx.moveTo(xAt(i), yAt(p.freq)) : ctx.lineTo(xAt(i), yAt(p.freq)));
+      ctx.stroke();
+      ctx.fillStyle = "#84a0c4";
+      ctx.fillText(chartPoints[0].label, padL, h - 6);
+      ctx.fillText(chartPoints[chartPoints.length - 1].label, w - padR - 52, h - 6);
+    }
+
+    // SCHEDULER
+    let schedules = JSON.parse(localStorage.getItem("tb_schedules") || "[]");
+    function saveSchedules() { localStorage.setItem("tb_schedules", JSON.stringify(schedules)); renderSchedules(); }
+    function toggleSchedHz() {
+      document.getElementById("schedHzBox").classList.toggle("hidden", document.getElementById("schedAction").value !== "start_hz");
+    }
+    function addSchedule() {
+      const time = document.getElementById("schedTime").value;
+      const action = document.getElementById("schedAction").value;
+      const hz = parseFloat(document.getElementById("schedHz").value || "0");
+      if (!time) return;
+      if (action === "start_hz" && (isNaN(hz) || hz < 0 || hz > 60)) return;
+      schedules.push({ id: Date.now(), time, action, hz, enabled: true, lastRunDay: "" });
+      saveSchedules();
+    }
+    function toggleSchedule(id) { const s = schedules.find(x => x.id === id); if (s) { s.enabled = !s.enabled; saveSchedules(); } }
+    function removeSchedule(id) { schedules = schedules.filter(x => x.id !== id); saveSchedules(); }
+    function renderSchedules() {
+      const list = document.getElementById("schedList");
+      if (!schedules.length) { list.innerHTML = '<div class="log">Sin horarios programados.</div>'; return; }
+      const names = { start: "▶ START", stop: "■ STOP", start_hz: "▶ START + Hz", izquierda: "⬅ IZQ", derecha: "➡ DER" };
+      list.innerHTML = schedules.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#071120;border:1px solid #1e3a5f;border-radius:7px;padding:6px 9px;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:0.8rem;cursor:pointer;">
+            <input type="checkbox" ${s.enabled ? "checked" : ""} onchange="toggleSchedule(${s.id})" />
+            <strong>${s.time}</strong> — ${names[s.action]}${s.action === "start_hz" ? " (" + s.hz + " Hz)" : ""}
+          </label>
+          <button class="btn-ghost" onclick="removeSchedule(${s.id})">✕</button>
+        </div>
+      `).join("");
+    }
+    setInterval(async () => {
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      const todayKey = now.toISOString().slice(0, 10) + "_" + hhmm;
+      for (const s of schedules) {
+        if (!s.enabled || s.time !== hhmm || s.lastRunDay === todayKey) continue;
+        s.lastRunDay = todayKey; saveSchedules();
+        if (s.action === "start_hz") { await sendCommand("set_consigna", s.hz, "Horario"); await sendCommand("start", true, "Horario"); }
+        else { await sendCommand(s.action, true, "Horario"); }
+      }
+    }, 1000);
+
+    // HISTORY
+    let lastRecordedRun = null, lastRecordedDir = null;
+    let historyLogs = JSON.parse(localStorage.getItem("tb_history_logs") || "[]");
+    function recordStateEvent(run, izq, fReal, cons, origin) {
+      if (lastRecordedRun === null) { lastRecordedRun = run; lastRecordedDir = izq; return; }
+      let evento = null;
+      if (run !== lastRecordedRun) {
+        evento = run ? "ENCENDIDO" : "APAGADO";
+        if (run) {
+          animState.startsCount++;
+        }
+      } else if (izq !== lastRecordedDir) {
+        evento = "CAMBIO_SENTIDO";
+      }
+      lastRecordedRun = run; lastRecordedDir = izq;
+      if (!evento) return;
+      historyLogs.unshift({
+        ts: new Date().toLocaleString(), origen: origin, evento,
+        freq: fReal.toFixed(1) + " Hz", consigna: cons.toFixed(1) + " Hz", sentido: izq ? "IZQUIERDA" : "DERECHA"
+      });
+      if (historyLogs.length > 120) historyLogs.pop();
+      localStorage.setItem("tb_history_logs", JSON.stringify(historyLogs));
+      renderHistory();
+    }
+    function renderHistory() {
+      const tbody = document.getElementById("historyBody");
+      if (!historyLogs.length) { tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Aún no hay eventos registrados.</td></tr>'; return; }
+      tbody.innerHTML = historyLogs.map(r => `
+        <tr>
+          <td>${r.ts}</td><td>${r.origen || "-"}</td>
+          <td style="font-weight:700;color:${r.evento === "ENCENDIDO" ? "var(--green)" : r.evento === "APAGADO" ? "var(--red)" : "var(--amber)"}">${r.evento}</td>
+          <td>${r.freq}</td><td>${r.consigna}</td><td>${r.sentido}</td>
+        </tr>
+      `).join("");
+    }
+    function clearHistory() { historyLogs = []; localStorage.removeItem("tb_history_logs"); renderHistory(); }
+    function exportHistoryCsv() {
+      const header = "Fecha y Hora,Origen,Evento,Frecuencia Real,Consigna,Sentido\n";
+      const rows = historyLogs.map(r => `"${r.ts}","${r.origen || ""}","${r.evento}","${r.freq}","${r.consigna}","${r.sentido}"`).join("\n");
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "historial_automatizacion.csv";
+      a.click();
+    }
+
+    renderSchedules();
+    renderHistory();
+    function alignProfinetBridges() {
+      const svg = document.getElementById("networkSvg");
+      if (!svg) return;
+      const svgRect = svg.getBoundingClientRect();
+      const targetY = svgRect.top + (44 / 290) * svgRect.height;
+      document.querySelectorAll(".pn-bridge").forEach(bridge => {
+        const bRect = bridge.getBoundingClientRect();
+        const cable = bridge.querySelector(".pn-cable");
+        if (cable) cable.style.top = (targetY - bRect.top - 1) + "px";
+      });
+    }
+    requestAnimationFrame(alignProfinetBridges);
+    window.addEventListener("load", alignProfinetBridges);
+    window.addEventListener("resize", () => { drawChart(); alignProfinetBridges(); });
+  </script>
+</body>
+</html>

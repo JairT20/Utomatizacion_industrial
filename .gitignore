@@ -1,0 +1,10 @@
+# Ignorar todo por defecto (lista blanca)
+*
+
+# Permitir únicamente los archivos del proyecto a versionar
+!.gitignore
+!README.md
+!index.html
+!Documentacion_Sistema_Variador_V20.pdf
+!PLC_Esclavo.md
+!s71500zdxmodbus.md
