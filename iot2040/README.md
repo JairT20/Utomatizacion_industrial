@@ -41,7 +41,16 @@ El SCALANCE W774-1 conecta el puerto Ethernet `eth1` del IOT2040 a tu red Wi-Fi 
 4. Haz clic en **Set Values** y guarda la configuración permanente (**Save**).
 5. Desconecta tu PC y conecta un cable Ethernet desde el SCALANCE W774-1 al puerto **X2P1 (`eth1`)** del SIMATIC IOT2040.
 
+![Arquitectura Interna y Flujo de Código del IOT2040](../docs/diagrama_iot2040_puente.svg)
+
 > **Tip si cambias de red Wi-Fi:** Como el SCALANCE W774-1 guarda un SSID y clave fijos, si cambias de ubicación o de router solo debes entrar a su WBM (`192.168.0.50`) y actualizar el SSID y contraseña (o usar un hotspot en el celular con el mismo SSID y contraseña).
+
+### 2.3 Cómo conectarse al IOT2040 por Wi-Fi (sin cables)
+Como el SCALANCE (`MAC Mode: Automatic`) pasa el DHCP del router Wi-Fi al puerto `eth1` del IOT2040, tu PC y el IOT2040 quedan en la misma red Wi-Fi:
+1. Busca la IP asignada a `iot2000` en tu router/hotspot (o ejecútalo una vez por cable: `ip a show eth1`).
+2. Desde tu PC en el mismo Wi-Fi:
+   * **SSH:** `ssh root@<IP_DE_ETH1>`
+   * **Visor local de historial:** `http://<IP_DE_ETH1>:8080/` (y `/csv`).
 
 ---
 

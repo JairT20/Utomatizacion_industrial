@@ -1,21 +1,23 @@
-# Configuración S7-1200 (PLC Esclavo — `PLC_2`)
+# Configuración S7-1200 (PLC Esclavo — `PLC_2`) + HMI KTP600 Basic
 
-Este manual detalla cómo configurar el **S7-1200 (`PLC_2`)**, cablearlo físicamente al variador **SINAMICS V20** y conectarlo por **PROFINET** a la **HMI Basic 600** y por **S7 PUT/GET** al **S7-1500**.
+![Esquemático S7-1200 y HMI KTP600 Basic](../../docs/diagrama_s71200_basic600.svg)
 
 ![Esquemático de Cableado S7-1200 y SINAMICS V20](../../docs/diagrama_cableado_v20_s71200.svg)
+
+Este manual detalla cómo configurar el **S7-1200 (`PLC_2`, CPU 1215C DC/DC/DC, IP `192.168.0.1`)**, cablearlo físicamente al variador **SINAMICS V20** y conectarlo por **PROFINET (`PN/IE_1`)** a la **HMI KTP600 Basic (`192.168.0.16`)** y por **S7 PUT/GET** al **S7-1500 (`192.168.0.3`)**.
 
 ---
 
 ## 1. Propiedades del PLC y PROFINET (TIA Portal V16)
 
 1. Abre **Vista de dispositivos** del **S7-1200 (`PLC_2`)**:
-   * **Interfaz PROFINET (`X1`):** asigna la misma subred `PN/IE_1` del S7-1500, IP en el rango `192.168.0.x` y máscara `255.255.255.0`.
+   * **Interfaz PROFINET (`X1`):** asigna la subred `PN/IE_1`, IP **`192.168.0.1`** y máscara `255.255.255.0`.
 2. **Permitir comunicación PUT/GET:**
    * Ve a *Propiedades del PLC → Protección y seguridad → Mecanismos de conexión*.
-   * Marca **"Permitir acceso vía comunicación PUT/GET de interlocutores remotos"** (obligatorio para que el S7-1500 pueda leer/escribir su `DB1`).
-3. **Conectar la HMI Basic 600 por PROFINET:**
-   * En **Vista de redes (Network view)**, une el puerto `X1` del S7-1200 con el puerto de la **HMI Basic 600** en la subred `PN/IE_1` (`192.168.0.x`).
-   * Cambia a *Conexiones → Conexión HMI* y arrastra un enlace desde la **HMI Basic 600** hasta el **S7-1200**.
+   * Marca **"Permitir acceso vía comunicación PUT/GET de interlocutores remotos"** (obligatorio para que el S7-1500 `192.168.0.3` pueda leer/escribir su `DB1`).
+3. **Conectar la HMI KTP600 Basic (`192.168.0.16`) por PROFINET:**
+   * En **Vista de redes (Network view)**, une el puerto `X1` (`192.168.0.1`) del S7-1200 con la **HMI KTP600 Basic** (`192.168.0.16`) en la subred `PN/IE_1`.
+   * Cambia a *Conexiones → Conexión HMI* y arrastra un enlace desde la **HMI KTP600 Basic** hasta el **S7-1200**.
 
 ---
 

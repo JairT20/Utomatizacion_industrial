@@ -1,16 +1,20 @@
-# Configuración S7-1500 (PLC Maestro — `PLC_1`)
+# Configuración S7-1500 (PLC Maestro — `PLC_1`) + HMI TP700 Comfort
 
-Este manual detalla paso a paso cómo configurar en **TIA Portal V16** el PLC S7-1500 (`PLC_1`) para:
-1. Comunicarse por **PROFINET** con la HMI Comfort 700 y el S7-1200.
+![Esquemático S7-1500 y HMI TP700 Comfort](../../docs/diagrama_s71500_comfort700.svg)
+
+![Lógica Interna en TIA Portal V16](../../docs/diagrama_logica_plcs_tia.svg)
+
+Este manual detalla paso a paso cómo configurar en **TIA Portal V16** el PLC S7-1500 (`PLC_1`, CPU 1516-3 PN/DP) para:
+1. Comunicarse por **PROFINET (`PN/IE_1`)** con la **HMI TP700 Comfort (`192.168.0.10`)** y el **S7-1200 (`192.168.0.1`)**.
 2. Intercambiar datos por **S7 PUT/GET** (`W#16#100`) con el S7-1200.
-3. Levantar el servidor **Modbus TCP (`MB_SERVER`)** en el puerto `502` hacia el **SIMATIC IOT2040**.
+3. Levantar el servidor **Modbus TCP (`MB_SERVER`)** en el puerto `502` (`X2: 192.168.1.1`) hacia el **SIMATIC IOT2040 (`192.168.1.100`)**.
 
 ---
 
 ## 1. Configuración de Hardware y PROFINET (TIA Portal V16)
 
 1. Abre **Vista de dispositivos (Device view)** del **S7-1500 (`PLC_1`)**:
-   * **Interfaz PROFINET 1 (`X1`):** en *Propiedades → General → Direcciones Ethernet*, asigna la subred `PN/IE_1` con IP en el rango `192.168.0.x` y máscara `255.255.255.0`.
+   * **Interfaz PROFINET 1 (`X1`):** en *Propiedades → General → Direcciones Ethernet*, asigna la subred `PN/IE_1` con IP **`192.168.0.3`** y máscara `255.255.255.0`.
    * **Interfaz PROFINET 2 (`X2`):** asigna una nueva subred (`PN/IE_2`), IP **`192.168.1.1`** y máscara **`255.255.255.0`** (esta interfaz va directo al puerto `eth0` del IOT2040).
    * En **Constantes del sistema (System constants)** del S7-1500, verifica el **Hardware Identifier** de `Local~Interfaz_PROFINET_2` (en este proyecto es **`72`**).
 2. **Permitir comunicación PUT/GET:**
@@ -19,22 +23,22 @@ Este manual detalla paso a paso cómo configurar en **TIA Portal V16** el PLC S7
 3. **Activar Marca de Ciclo (`Clock_1Hz`):**
    * Ve a *Propiedades del PLC → Marcas de sistema y de ciclo*.
    * Activa **Habilitar byte de marcas de ciclo** y asígnale el byte **`100`** (`%MB100`). Así `Clock_1Hz` queda en **`%M100.5`**.
-4. **Conectar la red PROFINET (HMIs y PLCs):**
+4. **Conectar la red PROFINET (`PN/IE_1`) y la HMI TP700 Comfort (`192.168.0.10`):**
    * Cambia a **Vista de redes (Network view)**.
-   * Arrastra un cable desde el puerto verde **`X1`** del S7-1500 hacia el puerto de la **HMI Comfort 700** y hacia el puerto **`X1`** del **S7-1200** (todos en `192.168.0.x`).
-   * Para enlazar la **HMI Comfort 700** al S7-1500: en *Vista de redes*, haz clic en el botón **Conexiones → Conexión HMI** y arrastra desde la HMI hasta el S7-1500. Así la HMI leerá/escribirá los tags del `PLC_1` directamente por PROFINET.
+   * Arrastra un cable desde el puerto verde **`X1`** (`192.168.0.3`) del S7-1500 hacia la **HMI TP700 Comfort** (`192.168.0.10`) en la subred `PN/IE_1`.
+   * Para enlazar la **HMI TP700 Comfort** al S7-1500: haz clic en **Conexiones → Conexión HMI** y arrastra desde la HMI hasta el S7-1500. Así la HMI leerá/escribirá simbólicamente los tags de `DB_COM_1200` directamente por PROFINET.
 
 ---
 
 ## 2. Crear la Conexión S7 (`PUT` / `GET`) paso a paso
 
-1. En **Vista de redes (Network view)**, selecciona arriba a la izquierda la pestaña **Conexiones** y en el desplegable elige **`Conexión S7`** (en lugar de *Conexión HMI*).
+1. En **Vista de redes (Network view)**, selecciona arriba a la izquierda la pestaña **Conexiones** y en el desplegable elige **`Conexión S7`**.
 2. Haz clic derecho sobre el **S7-1500 (`PLC_1`) → Agregar nueva conexión**.
 3. En la ventana emergente:
-   * **Interlocutor (Partner):** selecciona el **S7-1200 (`PLC_2`)**.
-   * **Interfaz local:** `X1` (`192.168.0.x`).
+   * **Interlocutor (Partner):** selecciona el **S7-1200 (`PLC_2`, `192.168.0.1`)**.
+   * **Interfaz local:** `X1` (`192.168.0.3`).
    * **ID local (Hex):** verifica o ajusta a **`100`** (en el programa se escribe `W#16#100`).
-   * En **Detalles de dirección**, confirma que *"Establecimiento activo de conexión"* esté marcado en el **S7-1500** (el S7-1200 actúa como pasivo/esclavo).
+   * En **Detalles de dirección**, confirma que *"Establecimiento activo de conexión"* esté marcado en el **S7-1500** (`192.168.0.3`) y desmarcado en el S7-1200 (`192.168.0.1`).
 4. Haz clic en **Agregar** y cierra la ventana.
 
 > **Importante:** Para que `PUT` y `GET` funcionen con punteros `P#DB1.DBX...`, tanto `DB_COM_1200` (en el S7-1500) como `COM_REMOTO` (en el S7-1200) **deben tener desmarcado "Acceso optimizado al bloque"** y estar **compilados**.
