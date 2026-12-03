@@ -1,0 +1,37 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          puente
+# Required-Start:    $network $remote_fs
+# Required-Stop:     $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Puente Modbus TCP <-> ThingsBoard Cloud (IOT2040)
+### END INIT INFO
+
+# Copiar a: /etc/init.d/puente
+# Dar permisos: chmod +x /etc/init.d/puente
+# Activar arranque automatico: update-rc.d puente defaults 99
+
+case "$1" in
+  start)
+    echo "Esperando IP DHCP en eth1..."
+    udhcpc -i eth1 -n -q -t 10 >/dev/null 2>&1
+    echo "Iniciando puente_cloud.py..."
+    python3 /home/root/puente_cloud.py >/tmp/puente.log 2>&1 &
+    ;;
+  stop)
+    echo "Deteniendo puente_cloud.py..."
+    killall python3 2>/dev/null || true
+    ;;
+  restart)
+    $0 stop
+    sleep 1
+    $0 start
+    ;;
+  *)
+    echo "Uso: /etc/init.d/puente {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0

@@ -1,0 +1,10 @@
+DATA_BLOCK "DB_MODBUS"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+NON_RETAIN
+   STRUCT
+      HR : Array[0..9] of Int;
+      CONEXION : TCON_IP_v4 := (72, 1, 16#0B, false, (([0,0,0,0])), 0, 502);
+   END_STRUCT;
+BEGIN
+END_DATA_BLOCK

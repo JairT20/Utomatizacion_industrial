@@ -8,3 +8,11 @@
 !Documentacion_Sistema_Variador_V20.pdf
 !PLC_Esclavo.md
 !s71500zdxmodbus.md
+
+# Código fuente y manuales reproducibles (PLC, IOT2040, SCALANCE, Diagramas)
+!docs/
+!docs/**
+!plc/
+!plc/**
+!iot2040/
+!iot2040/**

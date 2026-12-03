@@ -1,0 +1,46 @@
+FUNCTION_BLOCK "FB_PUENTE_MODBUS"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR 
+      last_hr4 : Int := 0;
+      tmp_real : Real := 0.0;
+   END_VAR
+
+BEGIN
+	IF "DB_MODBUS".HR[0] <> 0 THEN
+	    "DB_COM_1200".CMD_START := TRUE;
+	    "DB_MODBUS".HR[0] := 0;
+	END_IF;
+	
+	IF "DB_MODBUS".HR[1] <> 0 THEN
+	    "DB_COM_1200".CMD_STOP := TRUE;
+	    "DB_MODBUS".HR[1] := 0;
+	END_IF;
+	
+	IF "DB_MODBUS".HR[2] <> 0 THEN
+	    "DB_COM_1200".CMD_IZQ := TRUE;
+	    "DB_MODBUS".HR[2] := 0;
+	END_IF;
+	
+	IF "DB_MODBUS".HR[3] <> 0 THEN
+	    "DB_COM_1200".CMD_DER := TRUE;
+	    "DB_MODBUS".HR[3] := 0;
+	END_IF;
+	
+	IF "DB_MODBUS".HR[4] <> #last_hr4 THEN
+	    #tmp_real := INT_TO_REAL("DB_MODBUS".HR[4]) / 10.0;
+	    IF #tmp_real < 0.0 THEN
+	        #tmp_real := 0.0;
+	    ELSIF #tmp_real > 60.0 THEN
+	        #tmp_real := 60.0;
+	    END_IF;
+	    "DB_COM_1200".CONSIGNA_REMOTA := #tmp_real;
+	    #last_hr4 := "DB_MODBUS".HR[4];
+	END_IF;
+	
+	"DB_MODBUS".HR[5] := BOOL_TO_INT("DB_COM_1200".ESTADO_RUN);
+	"DB_MODBUS".HR[6] := BOOL_TO_INT("DB_COM_1200".ESTADO_DETENIDO);
+	"DB_MODBUS".HR[7] := BOOL_TO_INT("DB_COM_1200".ESTADO_SENTIDO);
+	"DB_MODBUS".HR[8] := REAL_TO_INT("DB_COM_1200".FRECUENCIA_REAL * 10.0);
+	"DB_MODBUS".HR[9] := REAL_TO_INT("DB_COM_1200".CONSIGNA_ACTIVA * 10.0);
+END_FUNCTION_BLOCK

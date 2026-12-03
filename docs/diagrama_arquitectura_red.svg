@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 860" width="1400" height="860" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9333ea"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <!-- Fondo general -->
+  <rect width="1400" height="860" fill="#f8fafc"/>
+  <rect x="16" y="16" width="1368" height="828" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Cabecera oscura estilo ingeniería -->
+  <rect x="28" y="28" width="1344" height="64" rx="8" fill="#0f172a"/>
+  <text x="50" y="57" fill="#ffffff" font-size="20" font-weight="700" letter-spacing="0.5">ESQUEMÁTICO DE RED, PROTOCOLOS Y ARQUITECTURA IIoT (SINAMICS V20)</text>
+  <text x="50" y="78" fill="#94a3b8" font-size="12">Control Local S7-1200 + S7-1500 (PUT/GET &amp; Modbus TCP) | Pasarela SIMATIC IOT2040 + SCALANCE W774-1 | ThingsBoard Cloud &amp; Gemelo Digital Web</text>
+  <rect x="1220" y="41" width="132" height="36" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="1286" y="64" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">REVISIÓN 1.0</text>
+
+  <!-- ZONAS DE RED -->
+  <!-- Zona Planta 192.168.0.x -->
+  <rect x="42" y="110" width="600" height="450" rx="8" fill="#f0fdf4" fill-opacity="0.45" stroke="#86efac" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="56" y="130" fill="#15803d" font-size="11" font-weight="700">RED DE PLANTA / AUTOMATIZACIÓN (192.168.0.x / 24)</text>
+
+  <!-- Zona OT/IT 192.168.1.x -->
+  <rect x="658" y="110" width="320" height="450" rx="8" fill="#fff7ed" fill-opacity="0.55" stroke="#fdba74" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="672" y="130" fill="#c2410c" font-size="11" font-weight="700">SUBRED MODBUS TCP (192.168.1.x / 24)</text>
+
+  <!-- Zona Cloud / Internet -->
+  <rect x="994" y="110" width="364" height="450" rx="8" fill="#faf5ff" fill-opacity="0.55" stroke="#d8b4fe" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="1008" y="130" fill="#7e22ce" font-size="11" font-weight="700">RED INALÁMBRICA DHCP &amp; NUBE (INTERNET)</text>
+
+  <!-- ==================== BLOQUE 1: SINAMICS V20 + MOTOR ==================== -->
+  <rect x="58" y="395" width="220" height="145" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="58" y="395" width="220" height="36" rx="6" fill="#fee2e2"/>
+  <text x="168" y="413" fill="#991b1b" font-size="13" font-weight="700" text-anchor="middle">SINAMICS V20 + MOTOR</text>
+  <text x="168" y="426" fill="#b91c1c" font-size="10" text-anchor="middle">Etapa de Potencia y Control Analógico</text>
+  <text x="72" y="452" fill="#334155" font-size="11">• DI1 / DI2: Marcha y Sentido Giro</text>
+  <text x="72" y="472" fill="#334155" font-size="11">• AI1 (0-10V): Consigna Frecuencia</text>
+  <text x="72" y="492" fill="#334155" font-size="11">• AO1 (0-10V): Frecuencia Real</text>
+  <text x="72" y="512" fill="#334155" font-size="11">• DO1: Señal Fallo V20 (24V)</text>
+  <circle cx="168" cy="395" r="4" fill="#dc2626"/>
+
+  <!-- ==================== BLOQUE 2: S7-1200 (PLC_2) ==================== -->
+  <rect x="58" y="152" width="250" height="190" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="58" y="152" width="250" height="40" rx="6" fill="#dcfce7"/>
+  <text x="183" y="170" fill="#14532d" font-size="13" font-weight="700" text-anchor="middle">PLC S7-1200 (PLC_Esclavo)</text>
+  <text x="183" y="185" fill="#166534" font-size="10" text-anchor="middle">CPU Esclava | IP: 192.168.0.x | PUT/GET ON</text>
+  <text x="72" y="212" fill="#1e293b" font-size="11" font-weight="600">• Interfaz X1 (PROFINET): 192.168.0.x</text>
+  <text x="72" y="232" fill="#334155" font-size="11">• DB1: COM_REMOTO (Acceso Estándar)</text>
+  <text x="72" y="252" fill="#334155" font-size="11">• I/O: %I0.0, %I0.1, %Q0.0..%Q0.2</text>
+  <text x="72" y="272" fill="#334155" font-size="11">• Analógicas: %IW96 / %QW96 (0..27648)</text>
+  <text x="72" y="292" fill="#334155" font-size="11">• Arbitraje Local vs Remoto (OB1)</text>
+  <text x="72" y="312" fill="#15803d" font-size="10" font-weight="600">• Seguridad: Permitir PUT/GET activado</text>
+  <circle cx="168" cy="342" r="4" fill="#dc2626"/>
+  <circle cx="308" cy="210" r="4" fill="#2563eb"/>
+  <circle cx="308" cy="285" r="4" fill="#16a34a"/>
+
+  <!-- ==================== BLOQUE 3: HMI BASIC 600 ==================== -->
+  <rect x="332" y="395" width="210" height="125" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="332" y="395" width="210" height="36" rx="6" fill="#dcfce7"/>
+  <text x="437" y="413" fill="#14532d" font-size="13" font-weight="700" text-anchor="middle">HMI BASIC 600</text>
+  <text x="437" y="426" fill="#166534" font-size="10" text-anchor="middle">Panel Local de Tablero (192.168.0.x)</text>
+  <text x="346" y="452" fill="#334155" font-size="11">• Botones: START_HMI / STOP_HMI</text>
+  <text x="346" y="472" fill="#334155" font-size="11">• Giro: IZQUIERDA / DERECHA</text>
+  <text x="346" y="492" fill="#334155" font-size="11">• Consigna Local: %MD104 (0-60 Hz)</text>
+  <circle cx="370" cy="395" r="4" fill="#16a34a"/>
+
+  <!-- ==================== BLOQUE 4: S7-1500 (PLC_1) ==================== -->
+  <rect x="415" y="152" width="285" height="205" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="415" y="152" width="285" height="40" rx="6" fill="#dbeafe"/>
+  <text x="557" y="170" fill="#1e3a8a" font-size="13" font-weight="700" text-anchor="middle">PLC S7-1500 (s71500zdxmodbus)</text>
+  <text x="557" y="185" fill="#1d4ed8" font-size="10" text-anchor="middle">CPU Maestra / Pasarela Modbus TCP</text>
+  <text x="429" y="212" fill="#1e293b" font-size="11" font-weight="600">• X1 (PROFINET / S7): 192.168.0.x</text>
+  <text x="429" y="232" fill="#334155" font-size="11">• Conexión S7 ID: W#16#100 (PUT / GET)</text>
+  <text x="429" y="252" fill="#334155" font-size="11">• DB1: DB_COM_1200 | DB4: DB_MODBUS</text>
+  <text x="429" y="272" fill="#334155" font-size="11">• FB1: FB_PUENTE_MODBUS (SCL)</text>
+  <text x="429" y="294" fill="#c2410c" font-size="11" font-weight="700">• X2 (HW ID 72): 192.168.1.1 : 502</text>
+  <text x="429" y="314" fill="#334155" font-size="11">• MB_SERVER: HR[0..9] (TCON_IP_v4)</text>
+  <text x="429" y="334" fill="#1d4ed8" font-size="10" font-weight="600">• Clock_1Hz (%M100.5) sincroniza GET</text>
+  <circle cx="415" cy="210" r="4" fill="#2563eb"/>
+  <circle cx="565" cy="357" r="4" fill="#16a34a"/>
+  <circle cx="700" cy="295" r="4" fill="#ea580c"/>
+
+  <!-- ==================== BLOQUE 5: HMI COMFORT 700 ==================== -->
+  <rect x="560" y="395" width="215" height="125" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="560" y="395" width="215" height="36" rx="6" fill="#dcfce7"/>
+  <text x="667" y="413" fill="#14532d" font-size="13" font-weight="700" text-anchor="middle">HMI COMFORT 700</text>
+  <text x="667" y="426" fill="#166534" font-size="10" text-anchor="middle">Supervisión Maestra (192.168.0.x)</text>
+  <text x="574" y="452" fill="#334155" font-size="11">• Control Remoto S7-1500</text>
+  <text x="574" y="472" fill="#334155" font-size="11">• Tendencias y Alarmas</text>
+  <text x="574" y="492" fill="#334155" font-size="11">• Enlace directo vía PROFINET</text>
+  <circle cx="620" cy="395" r="4" fill="#16a34a"/>
+
+  <!-- ==================== BLOQUE 6: SIMATIC IOT2040 ==================== -->
+  <rect x="745" y="152" width="225" height="205" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <rect x="745" y="152" width="225" height="40" rx="6" fill="#ffedd5"/>
+  <text x="857" y="170" fill="#7c2d12" font-size="13" font-weight="700" text-anchor="middle">SIMATIC IOT2040</text>
+  <text x="857" y="185" fill="#9a3412" font-size="10" text-anchor="middle">Gateway Yocto Linux + Python 3</text>
+  <text x="758" y="212" fill="#c2410c" font-size="11" font-weight="700">• X1P1 (eth0): 192.168.1.100/24</text>
+  <text x="758" y="230" fill="#334155" font-size="10.5">  Sin Gateway (solo red Modbus PLC)</text>
+  <text x="758" y="252" fill="#7e22ce" font-size="11" font-weight="700">• X2P1 (eth1): DHCP Automático</text>
+  <text x="758" y="270" fill="#334155" font-size="10.5">  Salida a Internet vía SCALANCE</text>
+  <text x="758" y="294" fill="#334155" font-size="11">• Script: /home/root/puente_cloud.py</text>
+  <text x="758" y="314" fill="#334155" font-size="11">• Log Local: HTTP :8080 (/ y /csv)</text>
+  <text x="758" y="334" fill="#334155" font-size="11">• Servicio: /etc/init.d/puente</text>
+  <circle cx="745" cy="295" r="4" fill="#ea580c"/>
+  <circle cx="970" cy="250" r="4" fill="#9333ea"/>
+
+  <!-- ==================== BLOQUE 7: SCALANCE W774-1 ==================== -->
+  <rect x="1015" y="152" width="325" height="145" rx="6" fill="#ffffff" stroke="#9333ea" stroke-width="2"/>
+  <rect x="1015" y="152" width="325" height="38" rx="6" fill="#f3e8ff"/>
+  <text x="1177" y="170" fill="#581c87" font-size="13" font-weight="700" text-anchor="middle">SCALANCE W774-1 (W700)</text>
+  <text x="1177" y="183" fill="#6b21a8" font-size="10" text-anchor="middle">Cliente Wi-Fi Industrial | Gestión: 192.168.0.50</text>
+  <text x="1030" y="210" fill="#334155" font-size="11">• Mode: Client (Puente hacia Router Wi-Fi)</text>
+  <text x="1030" y="230" fill="#334155" font-size="11">• Radio: 802.11n (2.4 GHz) | WPA2-PSK</text>
+  <text x="1030" y="250" fill="#334155" font-size="11">• MAC Mode: Automatic (Pasa DHCP al IOT)</text>
+  <text x="1030" y="270" fill="#7e22ce" font-size="10.5" font-weight="600">• Entrega acceso a Internet por cable a eth1</text>
+  <circle cx="1015" cy="250" r="4" fill="#9333ea"/>
+  <circle cx="1177" cy="297" r="4" fill="#0891b2"/>
+
+  <!-- ==================== BLOQUE 8: THINGSBOARD CLOUD ==================== -->
+  <rect x="1015" y="340" width="325" height="100" rx="6" fill="#ffffff" stroke="#0891b2" stroke-width="2"/>
+  <rect x="1015" y="340" width="325" height="34" rx="6" fill="#cffafe"/>
+  <text x="1177" y="361" fill="#164e63" font-size="13" font-weight="700" text-anchor="middle">THINGSBOARD CLOUD (thingsboard.cloud)</text>
+  <text x="1030" y="392" fill="#334155" font-size="11">• MQTT (:1883) | Auth: ACCESS_TOKEN</text>
+  <text x="1030" y="410" fill="#334155" font-size="11">• Telemetría cada 2s + Comandos RPC</text>
+  <text x="1030" y="428" fill="#334155" font-size="11">• API REST HTTPS + JWT para la Web</text>
+  <circle cx="1177" cy="340" r="4" fill="#0891b2"/>
+  <circle cx="1177" cy="440" r="4" fill="#0891b2"/>
+
+  <!-- ==================== BLOQUE 9: PANEL WEB GEMELO DIGITAL ==================== -->
+  <rect x="1015" y="472" width="325" height="75" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+  <rect x="1015" y="472" width="325" height="28" rx="6" fill="#0f172a"/>
+  <text x="1177" y="490" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">PANEL WEB GEMELO DIGITAL (index.html)</text>
+  <text x="1030" y="517" fill="#334155" font-size="11">• GitHub Pages / Navegador (Simulador + Live)</text>
+  <text x="1030" y="535" fill="#334155" font-size="11">• Horómetro, Gráfica Hz, Programador y CSV</text>
+  <circle cx="1177" cy="472" r="4" fill="#0891b2"/>
+
+  <!-- ==================== CONEXIONES ORTOGONALES ==================== -->
+  <!-- 1. S7-1200 <-> SINAMICS V20 (0-10V y DI/DO) -->
+  <line x1="168" y1="342" x2="168" y2="395" stroke="#dc2626" stroke-width="2.2" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+  <rect x="92" y="356" width="152" height="20" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="168" y="370" fill="#b91c1c" font-size="10" font-weight="700" text-anchor="middle">0-10V + 24VDC I/O Físico</text>
+
+  <!-- 2. S7-1200 <-> HMI Basic 600 (PROFINET) -->
+  <polyline points="308,285 370,285 370,395" fill="none" stroke="#16a34a" stroke-width="2.2" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+  <rect x="318" y="330" width="90" height="18" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="363" y="343" fill="#15803d" font-size="10" font-weight="700" text-anchor="middle">PROFINET</text>
+
+  <!-- 3. S7-1200 <-> S7-1500 (S7 PUT/GET) -->
+  <line x1="308" y1="210" x2="415" y2="210" stroke="#2563eb" stroke-width="2.4" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+  <rect x="316" y="182" width="90" height="20" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="361" y="196" fill="#1d4ed8" font-size="10" font-weight="700" text-anchor="middle">S7 PUT / GET</text>
+
+  <!-- 4. S7-1500 <-> HMI Comfort 700 (PROFINET) -->
+  <polyline points="565,357 565,376 620,376 620,395" fill="none" stroke="#16a34a" stroke-width="2.2" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+  <rect x="520" y="366" width="84" height="18" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="562" y="379" fill="#15803d" font-size="10" font-weight="700" text-anchor="middle">PROFINET</text>
+
+  <!-- 5. S7-1500 X2 <-> IOT2040 eth0 (Modbus TCP) -->
+  <line x1="700" y1="295" x2="745" y2="295" stroke="#ea580c" stroke-width="2.4" marker-start="url(#arrow-orange)" marker-end="url(#arrow-orange)"/>
+  <rect x="668" y="264" width="110" height="20" rx="4" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="723" y="278" fill="#c2410c" font-size="10" font-weight="700" text-anchor="middle">Modbus TCP :502</text>
+
+  <!-- 6. IOT2040 eth1 <-> SCALANCE W774-1 -->
+  <line x1="970" y1="250" x2="1015" y2="250" stroke="#9333ea" stroke-width="2.4" marker-start="url(#arrow-purple)" marker-end="url(#arrow-purple)"/>
+  <rect x="945" y="220" width="96" height="20" rx="4" fill="#faf5ff" stroke="#d8b4fe"/>
+  <text x="993" y="234" fill="#7e22ce" font-size="10" font-weight="700" text-anchor="middle">Ethernet DHCP</text>
+
+  <!-- 7. SCALANCE W774-1 <-> ThingsBoard Cloud (Wi-Fi -> Internet MQTT) -->
+  <line x1="1177" y1="297" x2="1177" y2="340" stroke="#0891b2" stroke-width="2.4" marker-start="url(#arrow-cyan)" marker-end="url(#arrow-cyan)"/>
+  <rect x="1085" y="308" width="184" height="20" rx="4" fill="#ecfeff" stroke="#67e8f9"/>
+  <text x="1177" y="322" fill="#0e7490" font-size="10" font-weight="700" text-anchor="middle">Wi-Fi Router → MQTT :1883</text>
+
+  <!-- 8. ThingsBoard Cloud <-> Panel Web -->
+  <line x1="1177" y1="440" x2="1177" y2="472" stroke="#0891b2" stroke-width="2.4" marker-start="url(#arrow-cyan)" marker-end="url(#arrow-cyan)"/>
+  <rect x="1102" y="446" width="150" height="18" rx="4" fill="#ecfeff" stroke="#67e8f9"/>
+  <text x="1177" y="459" fill="#0e7490" font-size="10" font-weight="700" text-anchor="middle">REST HTTPS + JWT</text>
+
+  <!-- ==================== FILA INFERIOR: FLUJO DE DATOS Y CONVENCIONES ==================== -->
+  <!-- Mapa de Registros / Trama -->
+  <rect x="42" y="582" width="760" height="240" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="42" y="582" width="760" height="32" rx="8" fill="#f1f5f9"/>
+  <text x="58" y="603" fill="#0f172a" font-size="13" font-weight="700">MAPA DE DATOS ENTRE CAPAS (PUT/GET ↔ FB_PUENTE_MODBUS ↔ HR[0..9] ↔ THINGSBOARD)</text>
+
+  <text x="58" y="634" fill="#1e293b" font-size="11.5" font-weight="700">1. Escritura de Comandos (Web RPC → IOT2040 → HR[0..4] → PUT W#16#100 → S7-1200 DB1):</text>
+  <text x="72" y="655" fill="#334155" font-size="11">• HR[0] = 1 → CMD_START (pulso auto-reset)     • HR[2] = 1 → CMD_IZQ     • HR[4] = Hz × 10 (0..600) → CONSIGNA_REMOTA (Real)</text>
+  <text x="72" y="674" fill="#334155" font-size="11">• HR[1] = 1 → CMD_STOP  (pulso auto-reset)     • HR[3] = 1 → CMD_DER</text>
+
+  <text x="58" y="704" fill="#1e293b" font-size="11.5" font-weight="700">2. Lectura de Telemetría (S7-1200 DB1 → GET W#16#100 → HR[5..9] → IOT2040 → MQTT cada 2s):</text>
+  <text x="72" y="725" fill="#334155" font-size="11">• HR[5] → estado_run (Bool)        • HR[7] → sentido_izq (Bool)        • HR[9] → consigna_activa (Int ÷ 10.0 = Hz)</text>
+  <text x="72" y="744" fill="#334155" font-size="11">• HR[6] → estado_detenido (Bool)   • HR[8] → frecuencia_real (Int ÷ 10.0 = Hz)</text>
+
+  <text x="58" y="774" fill="#b45309" font-size="11.5" font-weight="700">3. Regla de Oro de Memoria en TIA Portal:</text>
+  <text x="72" y="794" fill="#334155" font-size="11">• Tanto COM_REMOTO (S7-1200) como DB_COM_1200 (S7-1500) y DB_MODBUS deben tener DESMARCADO "Acceso optimizado al bloque".</text>
+  <text x="72" y="810" fill="#334155" font-size="11">• En eth0 del IOT2040 NO se configura Gateway para que todo el tráfico a Internet salga por eth1 (SCALANCE W774-1).</text>
+
+  <!-- Convenciones y Notas de Ingeniería -->
+  <rect x="822" y="582" width="536" height="240" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="822" y="582" width="536" height="32" rx="8" fill="#f1f5f9"/>
+  <text x="1090" y="603" fill="#0f172a" font-size="13" font-weight="700" text-anchor="middle">CONVENCIONES Y NOTAS DE INGENIERÍA</text>
+
+  <circle cx="848" cy="634" r="5" fill="#dc2626"/>
+  <text x="862" y="638" fill="#1e293b" font-size="11.5" font-weight="600">Señales Físicas 0-10 V / 24 VDC (S7-1200 ↔ SINAMICS V20)</text>
+
+  <circle cx="848" cy="660" r="5" fill="#16a34a"/>
+  <text x="862" y="664" fill="#1e293b" font-size="11.5" font-weight="600">PROFINET (HMIs ↔ PLCs en subred 192.168.0.x)</text>
+
+  <circle cx="848" cy="686" r="5" fill="#2563eb"/>
+  <text x="862" y="690" fill="#1e293b" font-size="11.5" font-weight="600">Comunicación S7 PUT / GET (ID W#16#100 entre PLCs)</text>
+
+  <circle cx="848" cy="712" r="5" fill="#ea580c"/>
+  <text x="862" y="716" fill="#1e293b" font-size="11.5" font-weight="600">Modbus TCP Puerto 502 (Subred aislada 192.168.1.x)</text>
+
+  <circle cx="848" cy="738" r="5" fill="#9333ea"/>
+  <text x="862" y="742" fill="#1e293b" font-size="11.5" font-weight="600">Enlace Ethernet DHCP hacia Cliente Wi-Fi SCALANCE W774-1</text>
+
+  <circle cx="848" cy="764" r="5" fill="#0891b2"/>
+  <text x="862" y="768" fill="#1e293b" font-size="11.5" font-weight="600">MQTT (:1883) y API REST HTTPS (ThingsBoard Cloud ↔ Web)</text>
+
+  <line x1="840" y1="784" x2="1340" y2="784" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="840" y="804" fill="#475569" font-size="10.5">• El sistema opera localmente aunque caiga Internet (HMI Basic 600 + CSV en :8080).</text>
+</svg>

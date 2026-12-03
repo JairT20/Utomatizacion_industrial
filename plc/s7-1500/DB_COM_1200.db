@@ -1,0 +1,18 @@
+DATA_BLOCK "DB_COM_1200"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+NON_RETAIN
+   STRUCT
+      CMD_START : Bool;        // Byte 0.0
+      CMD_STOP : Bool;         // Byte 0.1
+      CMD_IZQ : Bool;          // Byte 0.2
+      CMD_DER : Bool;          // Byte 0.3
+      CONSIGNA_REMOTA : Real;  // Byte 2.0 (DBD2)
+      ESTADO_RUN : Bool;       // Byte 6.0
+      ESTADO_DETENIDO : Bool;  // Byte 6.1
+      ESTADO_SENTIDO : Bool;   // Byte 6.2
+      FRECUENCIA_REAL : Real;  // Byte 8.0 (DBD8)
+      CONSIGNA_ACTIVA : Real;  // Byte 12.0 (DBD12)
+   END_STRUCT;
+BEGIN
+END_DATA_BLOCK

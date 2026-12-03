@@ -1,0 +1,16 @@
+# Configuracion de red para SIMATIC IOT2040 (Yocto Linux)
+# Copiar a: /etc/network/interfaces
+# Aplicar con: /etc/init.d/networking restart
+
+auto lo
+iface lo inet loopback
+
+# Puerto X1P1 -> Red Industrial (S7-1500 X2, HMIs, S7-1200)
+auto eth0
+iface eth0 inet static
+    address 192.168.1.100
+    netmask 255.255.255.0
+
+# Puerto X2P1 -> Red Internet (via SCALANCE W774-1 Client hacia router)
+auto eth1
+iface eth1 inet dhcp
