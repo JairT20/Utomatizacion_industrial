@@ -2,6 +2,8 @@
 
 Repositorio completo, manual paso a paso y código fuente para reproducir desde cero el sistema de control industrial y Gemelo Digital Web de un variador **Siemens SINAMICS V20** con motor trifásico, **S7-1200**, **S7-1500**, **HMIs PROFINET**, **SIMATIC IOT2040**, **SCALANCE W774-1** y **ThingsBoard Cloud**.
 
+> **Video de demostración en funcionamiento:** [Ver en YouTube](https://youtube.com/shorts/Xe0tgU9rYy8?si=GMuuehTCLDvjlcLs)
+
 ---
 
 ## Arquitectura del Sistema
